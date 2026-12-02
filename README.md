@@ -15,7 +15,7 @@ Run them in numerical order from this folder.
 | `03_trends_and_rounds.py` | Revision by severity; projection scenarios and decomposition of the 2023–2050 change; check of the published projection against United Nations populations; age- and sex-specific annual change | Supplementary Tables S3, S7, S10 and S12 |
 | `04_revisions.py` | Global revisions in every year from 1990 to 2021, and regional and age-specific revisions in 2021, with uncertainty flags | Supplementary Tables S2 to S5 |
 | `05_figures.py` | All figures | Figs. 1 to 3; Supplementary Figs. S1 to S3 |
-| `06_revision_analyses.py` | Sensitivity analyses of the projection (United Nations population variants, populations without anchoring, the oldest age group, country-specific rates); rolling back-tests; cross-round test; check of the published projection from its uncertainty bounds and log-linear fits; published projection by sex with implied populations | Supplementary Tables S8, S9, S11 and S13 |
+| `06_revision_analyses.py` | Sensitivity analyses of the projection (United Nations population variants, prediction intervals and constant-mortality scenario, populations without anchoring, the oldest age group, country-specific rates); rolling back-tests; cross-round test; check of the published projection from its uncertainty bounds and log-linear fits; published projection by sex with implied populations | Supplementary Tables S8, S9, S11 and S13 |
 | `check_numbers.py` | Optional. Compares the rerun with the numbers printed in the article and prints how many match | None |
 
 Results are written to `output/` and figures to `output/figures/`; script 06 writes to `output/revision/`. A full run takes about one minute.
@@ -28,10 +28,10 @@ Results are written to `output/` and figures to `output/figures/`; script 06 wri
 
 ## Data
 
-All inputs go in `data/`. Three files are the authors' own and are included. The others are third-party data that must be downloaded; `data/README.md` gives the exact settings for each file.
+All inputs go in `data/`. Four files are included: three prepared by the authors and an extract of United Nations population projections. The others are third-party data that must be downloaded; `data/README.md` gives the exact settings for each file.
 
 - **GBD estimates (13 files).** These are not included. The Institute for Health Metrics and Evaluation (IHME) Free-of-Charge Non-Commercial User Agreement does not allow redistribution of downloaded data sets. They can be downloaded free of charge from the GBD Results Tool (https://vizhub.healthdata.org/gbd-results/). Only script 06 needs the thirteenth file (country prevalence by age and sex in 2023).
-- **Population (2 files).** United Nations World Population Prospects 2024, from the `wpp2024` R package.
+- **Population (2 files, plus 1 included extract).** United Nations World Population Prospects 2024: two files from the `wpp2024` R package, and an included extract of the probabilistic projections and the constant-mortality scenario for the world, under the Creative Commons Attribution 3.0 IGO license.
 
 Source: Institute for Health Metrics and Evaluation. Used with permission. All rights reserved.
 
@@ -48,7 +48,13 @@ python 06_revision_analyses.py
 python check_numbers.py
 ```
 
-The last command should end with "87 of 87 match".
+The last command should end with "91 of 91 match".
+
+## Changes in version 2.1.0
+
+- `06_revision_analyses.py`: the projection under the 80% and 95% prediction intervals of the WPP 2024 probabilistic projections and under the WPP 2024 constant-mortality scenario (Supplementary Table S8; `output/revision/un_scenarios.csv`).
+- New input: `data/wpp2024_world_scenarios.csv`, an extract of World Population Prospects 2024 (see `data/README.md`).
+- `check_numbers.py`: four new checks, 91 in all.
 
 ## Changes in version 2.0.0
 
@@ -64,7 +70,7 @@ The last command should end with "87 of 87 match".
 
 ## License
 
-The code and the authors' data files are released under the MIT License (see `LICENSE`). The values in `data/published_projection_gbd2021.csv` were transcribed from a published article (see `data/README.md`); cite that article when using them. Third-party data remain under their providers' terms.
+The code and the authors' data files are released under the MIT License (see `LICENSE`). `data/wpp2024_world_scenarios.csv` is United Nations data under the Creative Commons Attribution 3.0 IGO license (see `data/README.md`). The values in `data/published_projection_gbd2021.csv` were transcribed from a published article (see `data/README.md`); cite that article when using them. Third-party data remain under their providers' terms.
 
 ## Citation
 

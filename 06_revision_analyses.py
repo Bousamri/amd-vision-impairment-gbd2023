@@ -5,7 +5,9 @@
 2. Cross-round test: GBD 2021 rates applied to GBD 2023 populations (Table S11).
 3. Check of the published GBD 2021-based projection: the population implied by its counts and
    rates and by their uncertainty bounds, and log-linear fits to its rates and counts (Table S13).
-4. United Nations population variants (Table S8).
+4. United Nations population scenarios: the WPP 2024 low and high variants, the prediction
+   intervals of the WPP 2024 probabilistic projections, and the constant-mortality scenario
+   (Table S8).
 5. The published implied population against WPP 2024 populations.
 6. The oldest age group (95 years and older).
 7. GBD 2023 against WPP 2024 populations in 2023, and projections on WPP 2024 populations without
@@ -22,6 +24,9 @@ Inputs beyond those of scripts 01-05:
   data/gbd_super_region.csv               GBD super-region of each country or territory
   data/gbd_iso3.csv                       ISO 3166-1 code of each country or territory, to match
                                           WPP 2024 country populations
+  data/wpp2024_world_scenarios.csv        extract of WPP 2024 world populations for the
+                                          probabilistic projections and the constant-mortality
+                                          scenario
 """
 
 import json
@@ -266,6 +271,44 @@ variants = pd.DataFrame(var_rows)
 variants.round(4).to_csv(OUT + "un_variants.csv", index=False)
 summary["un_variants"] = variants.round(4).to_dict("records")
 
+# The prediction intervals of the WPP 2024 probabilistic projections and the constant-mortality
+# scenario (mortality kept at its 2024 level). The extract gives world populations by sex and 5-year
+# age group from 45 years, and all-age totals, for 2030, 2040 and 2050. Each scenario multiplies the
+# reference population of every age-sex group by the ratio of the scenario population to the median
+# of the probabilistic projections (equal to the medium variant). The lower or upper limits of all
+# groups are applied together, which slightly widens the range for the total.
+un = pd.read_csv(DATA + "wpp2024_world_scenarios.csv")
+un_age = un[un.age_group != "Total"].copy()
+un_age["a0"] = un_age.age_group.str.extract(r"^(\d+)").astype(int).clip(upper=95)
+un_age = un_age.groupby(["variant", "year", "sex", "a0"]).pop_thousands.sum()
+un_total = un[un.age_group == "Total"].groupby(["variant", "year"]).pop_thousands.sum()
+SCENARIOS = {
+    "Lower 95 PI": "WPP 2024 95% prediction interval, lower limit",
+    "Upper 95 PI": "WPP 2024 95% prediction interval, upper limit",
+    "Lower 80 PI": "WPP 2024 80% prediction interval, lower limit",
+    "Upper 80 PI": "WPP 2024 80% prediction interval, upper limit",
+    "Constant mortality": "WPP 2024 constant-mortality scenario",
+}
+world_2023, world_2050 = wpp_tot.loc[2023].sum(), wpp_tot.loc[2050].sum()
+ref_2050 = cases(rate[2023], P[2050])
+scen_rows = []
+for code, label in SCENARIOS.items():
+    rec = dict(scenario=label)
+    for y in (2030, 2040, 2050):
+        ratio = un_age.loc[(code, y)] / un_age.loc[("Median PI", y)]
+        ratio = ratio.rename_axis(["sex_name", "a0"]).reindex(rate.index)
+        rec[f"cases_{y}"] = cases(rate[2023], P[y] * ratio)
+    world = world_2050 * un_total.loc[(code, 2050)] / un_total.loc[("Median PI", 2050)]
+    c50_s = rec["cases_2050"]
+    growth = 0.5 * ((world / world_2023 - 1) * c23 + (1 - world_2023 / world) * c50_s)
+    rec["world_pop_2050_B"] = world / 1e9
+    rec["vs_reference_2050_pct"] = 100 * (c50_s / ref_2050 - 1)
+    rec["aging_share_pct"] = 100 * (1 - growth / (c50_s - c23))
+    scen_rows.append(rec)
+un_scenarios = pd.DataFrame(scen_rows).set_index("scenario")
+un_scenarios.round(4).to_csv(OUT + "un_scenarios.csv")
+summary["un_scenarios"] = un_scenarios.round(4).reset_index().to_dict("records")
+
 # 5. Published implied population against WPP 2024 (total, and aged 45 and older)
 wpp45 = var_wpp["medium"].groupby(level="sex_name").sum()
 wpp_world = wpp_tot.popM + wpp_tot.popF
@@ -466,6 +509,23 @@ for name in ("low", "high"):
     sens.append(
         dict(
             analysis=f"WPP 2024 {name} variant",
+            c2023=c23,
+            c2030=v.cases_2030,
+            c2040=v.cases_2040,
+            c2050=v.cases_2050,
+            aging_pct=v.aging_share_pct,
+            world_pop_2050_B=v.world_pop_2050_B,
+        )
+    )
+for label in (
+    "WPP 2024 95% prediction interval, lower limit",
+    "WPP 2024 95% prediction interval, upper limit",
+    "WPP 2024 constant-mortality scenario",
+):
+    v = un_scenarios.loc[label]
+    sens.append(
+        dict(
+            analysis=label,
             c2023=c23,
             c2030=v.cases_2030,
             c2040=v.cases_2040,

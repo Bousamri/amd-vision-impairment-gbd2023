@@ -216,6 +216,26 @@ chk(
     f"{t_sens.loc['WPP 2024 low variant', 'c2050']:.2f} "
     f"{t_sens.loc['WPP 2024 high variant', 'c2050']:.2f}",
 )
+lo95 = t_sens.loc["WPP 2024 95% prediction interval, lower limit"]
+hi95 = t_sens.loc["WPP 2024 95% prediction interval, upper limit"]
+cmort = t_sens.loc["WPP 2024 constant-mortality scenario"]
+ref50 = t_sens.loc["Reference", "c2050"]
+chk(
+    "UN 95% prediction interval, 2050, millions",
+    "12.60 to 14.31",
+    f"{lo95.c2050:.2f} to {hi95.c2050:.2f}",
+)
+chk("UN constant-mortality scenario, 2050, millions", "11.52", cmort.c2050, "{:.2f}")
+chk(
+    "UN 95% prediction interval and constant mortality vs reference, 2050, %",
+    "-6.5, 6.2, -14.5",
+    f"{100*(lo95.c2050/ref50-1):.1f}, {100*(hi95.c2050/ref50-1):.1f}, {100*(cmort.c2050/ref50-1):.1f}",
+)
+chk(
+    "UN population uncertainty moves the 2050 projection by less than 7% (Discussion)",
+    "True",
+    str(max(abs(lo95.c2050 / ref50 - 1), abs(hi95.c2050 / ref50 - 1)) < 0.07),
+)
 chk(
     "Trends 2013–2023 and 1990–2023, 2050",
     "13.48, 12.31",
