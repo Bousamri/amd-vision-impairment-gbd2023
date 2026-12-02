@@ -1,0 +1,9 @@
+# Third-party inputs are not redistributed (see data/README.md)
+data/IHME-GBD_*.csv
+data/*.zip
+data/popAge1dt.rda
+data/popprojAge1dt.rda
+
+# Generated results
+output/
+__pycache__/
