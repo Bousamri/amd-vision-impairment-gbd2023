@@ -39,14 +39,21 @@ Citations:
 
 Source: Institute for Health Metrics and Evaluation. Used with permission. All rights reserved.
 
-## 2. World Population Prospects 2024 (2 files, not included)
+## 2. World Population Prospects 2024 (2 files to download, 1 extract included)
 
-`popAge1dt.rda` and `popprojAge1dt.rda` come from the `data` folder of the `wpp2024` R package, version 1.1-3 (https://github.com/PPgp/wpp2024).
+`popAge1dt.rda` and `popprojAge1dt.rda` (not included) come from the `data` folder of the `wpp2024` R package, version 1.1-3 (https://github.com/PPgp/wpp2024).
 
 - Source: United Nations, Department of Economic and Social Affairs, Population Division. World Population Prospects 2024.
 - License: Creative Commons Attribution 3.0 IGO.
 
 The scripts convert the package's end-of-year (31 December) populations to mid-year (1 July) values by averaging consecutive years. Script 06 also uses the low- and high-variant columns of `popprojAge1dt.rda` and the country-level populations in both files.
+
+`wpp2024_world_scenarios.csv` (included) is used only by script 06. It holds world populations (thousands, 1 July) by sex for the median and the 80% and 95% prediction-interval limits of the WPP 2024 probabilistic projections, and for the constant-mortality scenario, in 2030, 2040 and 2050: 5-year age groups from 45–49 to 100+, and all-age totals.
+
+- Source: `WPP2024_PopulationByAge5GroupSex_OtherVariants.csv.gz` from the WPP 2024 download center (https://population.un.org/wpp/downloads, Standard Projections, CSV format), downloaded on 2 December 2026.
+- Changes: only the world rows (LocID 900) for the variants Median PI, Lower 80 PI, Upper 80 PI, Lower 95 PI, Upper 95 PI and Constant mortality, the three years and the age groups listed were kept. The all-age totals (age group `Total`) are the sums of the file's 21 age groups.
+- License: Creative Commons Attribution 3.0 IGO (https://creativecommons.org/licenses/by/3.0/igo/). This file is not covered by the MIT License of the repository, and its use here does not imply endorsement by the United Nations.
+- Citation: United Nations, Department of Economic and Social Affairs, Population Division (2024). World Population Prospects 2024, Online Edition.
 
 ## 3. Authors' files (included)
 
